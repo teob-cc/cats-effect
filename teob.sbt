@@ -32,18 +32,18 @@ lazy val pekko = project
       "-Dcats.effect.trackFiberContext=true")
   )
 
-// Every CI job runs on teob-cc's own runners, never on GitHub-hosted ones: the "test-public"
+// Every CI job runs on teob-cc's own runners, never on GitHub-hosted ones: the "teob-cc-public"
 // pool (amd64 Linux only; setup-java still installs the JDK each job asks for). build.sbt stays
 // as upstream; this narrows its matrix to that one pool:
 //  - sbt-github-actions renders runs-on as [ "${{ matrix.os }}", <extra labels> ], so the
-//    matrix os is the "self-hosted" label and "test-public" the extra label, for every
+//    matrix os is the "self-hosted" label and "teob-cc-public" the extra label, for every
 //    generated job (build, publish, dependency-submission).
 //  - The arm64, Windows and macOS legs are dropped (no such runners). Exclusions that name a
 //    value no longer in the matrix (those OSes, and Scala 2.12, dropped above) match nothing
 //    and are removed, because the generator rejects them.
 //  - Steps that upstream runs only on its primary OS (build.sbt's PrimaryOS, "ubuntu-latest")
 //    get that condition rewritten to the self-hosted label, so they still run.
-val TeobRunnerLabels = List("self-hosted", "test-public")
+val TeobRunnerLabels = List("self-hosted", "teob-cc-public")
 val UpstreamPrimaryOS = "ubuntu-latest"
 ThisBuild / githubWorkflowOSes := TeobRunnerLabels.take(1)
 ThisBuild / githubWorkflowGeneratedCI ~= (_.map { job =>

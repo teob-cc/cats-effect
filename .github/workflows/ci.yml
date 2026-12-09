@@ -81,7 +81,7 @@ jobs:
           - ci: ciNative
             java: graalvm@21
             os: self-hosted
-    runs-on: [ "${{ matrix.os }}", test-public ]
+    runs-on: [ "${{ matrix.os }}", teob-cc-public ]
     timeout-minutes: 60
     steps:
       - name: Checkout current branch (full)
@@ -246,7 +246,7 @@ jobs:
       matrix:
         os: [self-hosted]
         java: [temurin@8]
-    runs-on: [ "${{ matrix.os }}", test-public ]
+    runs-on: [ "${{ matrix.os }}", teob-cc-public ]
     steps:
       - name: Checkout current branch (full)
         uses: actions/checkout@v6
@@ -437,7 +437,7 @@ jobs:
       matrix:
         os: [self-hosted]
         java: [temurin@8]
-    runs-on: [ "${{ matrix.os }}", test-public ]
+    runs-on: [ "${{ matrix.os }}", teob-cc-public ]
     steps:
       - name: Checkout current branch (full)
         uses: actions/checkout@v6
