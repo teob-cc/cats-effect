@@ -27,7 +27,7 @@ jobs:
     name: Test
     strategy:
       matrix:
-        os: [self-hosted]
+        os: [ubuntu-latest]
         scala: [3.3.7, 2.13.18]
         java:
           - temurin@8
@@ -71,17 +71,17 @@ jobs:
             java: graalvm@21
           - ci: ciNative
             java: temurin@11
-            os: self-hosted
+            os: ubuntu-latest
           - ci: ciNative
             java: temurin@17
-            os: self-hosted
+            os: ubuntu-latest
           - ci: ciNative
             java: temurin@21
-            os: self-hosted
+            os: ubuntu-latest
           - ci: ciNative
             java: graalvm@21
-            os: self-hosted
-    runs-on: [ "${{ matrix.os }}", test-public ]
+            os: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
       - name: Checkout current branch (full)
@@ -179,15 +179,15 @@ jobs:
         run: sbt githubWorkflowCheck
 
       - name: Check that scalafix has been run on JVM
-        if: matrix.ci == 'ciJVM' && matrix.scala != '3.3.7' && matrix.java == 'temurin@8' && matrix.os == 'self-hosted'
+        if: matrix.ci == 'ciJVM' && matrix.scala != '3.3.7' && matrix.java == 'temurin@8' && matrix.os == 'ubuntu-latest'
         run: sbt '++ ${{ matrix.scala }}' 'rootJVM/scalafixAll --check'
 
       - name: Check that scalafix has been run on JS
-        if: matrix.ci == 'ciJS' && matrix.scala != '3.3.7' && matrix.java == 'temurin@8' && matrix.os == 'self-hosted'
+        if: matrix.ci == 'ciJS' && matrix.scala != '3.3.7' && matrix.java == 'temurin@8' && matrix.os == 'ubuntu-latest'
         run: sbt '++ ${{ matrix.scala }}' 'rootJS/scalafixAll --check'
 
       - name: Check that scalafix has been run on Native
-        if: matrix.ci == 'ciNative' && matrix.scala != '3.3.7' && matrix.java == 'temurin@8' && matrix.os == 'self-hosted'
+        if: matrix.ci == 'ciNative' && matrix.scala != '3.3.7' && matrix.java == 'temurin@8' && matrix.os == 'ubuntu-latest'
         run: sbt '++ ${{ matrix.scala }}' 'rootNative/scalafixAll --check'
 
       - if: matrix.ci == 'ciNative' && matrix.os == 'ubuntu-22.04-arm'
@@ -202,23 +202,23 @@ jobs:
         run: sbt '++ ${{ matrix.scala }}' docs/mdoc
 
       - name: Test Example JVM App Within Sbt
-        if: matrix.ci == 'ciJVM' && matrix.os == 'self-hosted'
+        if: matrix.ci == 'ciJVM' && matrix.os == 'ubuntu-latest'
         run: example/test-jvm.sh ${{ matrix.scala }}
 
       - name: Test Example JavaScript App Using Node
-        if: matrix.ci == 'ciJS' && matrix.os == 'self-hosted'
+        if: matrix.ci == 'ciJS' && matrix.os == 'ubuntu-latest'
         run: example/test-js.sh ${{ matrix.scala }}
 
       - name: Test Example Native App Using Binary
-        if: matrix.ci == 'ciNative' && matrix.os == 'self-hosted'
+        if: matrix.ci == 'ciNative' && matrix.os == 'ubuntu-latest'
         run: example/test-native.sh ${{ matrix.scala }}
 
       - name: Test GraalVM Native Image
-        if: (matrix.scala == '2.13.18' || matrix.scala == '3.3.7') && matrix.java == 'graalvm@21' && matrix.os == 'self-hosted'
+        if: (matrix.scala == '2.13.18' || matrix.scala == '3.3.7') && matrix.java == 'graalvm@21' && matrix.os == 'ubuntu-latest'
         run: sbt '++ ${{ matrix.scala }}' graalVMExample/nativeImage graalVMExample/nativeImageRun
 
       - name: Scalafix tests
-        if: matrix.scala == '2.13.18' && matrix.ci == 'ciJVM' && matrix.os == 'self-hosted'
+        if: matrix.scala == '2.13.18' && matrix.ci == 'ciJVM' && matrix.os == 'ubuntu-latest'
         run: |
           cd scalafix
           sbt test
@@ -244,9 +244,9 @@ jobs:
     if: github.event_name != 'pull_request' && (startsWith(github.ref, 'refs/tags/v'))
     strategy:
       matrix:
-        os: [self-hosted]
+        os: [ubuntu-latest]
         java: [temurin@8]
-    runs-on: [ "${{ matrix.os }}", test-public ]
+    runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout current branch (full)
         uses: actions/checkout@v6
@@ -435,9 +435,9 @@ jobs:
     if: github.event.repository.fork == false && github.event_name != 'pull_request'
     strategy:
       matrix:
-        os: [self-hosted]
+        os: [ubuntu-latest]
         java: [temurin@8]
-    runs-on: [ "${{ matrix.os }}", test-public ]
+    runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout current branch (full)
         uses: actions/checkout@v6
