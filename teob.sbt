@@ -32,36 +32,24 @@ lazy val pekko = project
       "-Dcats.effect.trackFiberContext=true")
   )
 
-// Every CI job runs on teob-cc's own runners, never on GitHub-hosted ones: the "test-public"
-// pool (amd64 Linux only; setup-java still installs the JDK each job asks for). build.sbt stays
-// as upstream; this narrows its matrix to that one pool:
-//  - sbt-github-actions renders runs-on as [ "${{ matrix.os }}", <extra labels> ], so the
-//    matrix os is the "self-hosted" label and "test-public" the extra label, for every
-//    generated job (build, publish, dependency-submission).
-//  - The arm64, Windows and macOS legs are dropped (no such runners). Exclusions that name a
-//    value no longer in the matrix (those OSes, and Scala 2.12, dropped above) match nothing
-//    and are removed, because the generator rejects them.
-//  - Steps that upstream runs only on its primary OS (build.sbt's PrimaryOS, "ubuntu-latest")
-//    get that condition rewritten to the self-hosted label, so they still run.
-val TeobRunnerLabels = List("self-hosted", "test-public")
-val UpstreamPrimaryOS = "ubuntu-latest"
-ThisBuild / githubWorkflowOSes := TeobRunnerLabels.take(1)
+// Every CI job runs on GitHub-hosted standard runners, which are free for a public repository (larger
+// runners are billed). build.sbt stays as upstream; this narrows its matrix to amd64 Linux, upstream's
+// primary OS:
+//  - The arm64, Windows and macOS legs are dropped. Exclusions that name a value no longer in the
+//    matrix (those OSes, and Scala 2.12, dropped above) match nothing and are removed, because the
+//    generator rejects them.
+//  - The publish and dependency-submission jobs would otherwise keep their own default OS.
+// build.sbt's PrimaryOS is not visible here; keep in step with it: its step conditions compare with it.
+val TeobRunner = "ubuntu-latest"
+ThisBuild / githubWorkflowOSes := List(TeobRunner)
 ThisBuild / githubWorkflowGeneratedCI ~= (_.map { job =>
-  val os = TeobRunnerLabels.head
   val matrix = Map(
-    "os" -> List(os),
+    "os" -> List(TeobRunner),
     "scala" -> job.scalas,
     "java" -> job.javas.map(_.render)) ++ job.matrixAdds
-  def onPrimary(step: WorkflowStep): WorkflowStep =
-    step.withCond(step.cond.map(_.replace(s"matrix.os == '$UpstreamPrimaryOS'", s"matrix.os == '$os'")))
   job
-    .withOses(List(os))
-    .withRunsOnExtraLabels(TeobRunnerLabels.tail)
+    .withOses(List(TeobRunner))
     .withMatrixExcs(job.matrixExcs.filter(_.matching.forall {
       case (key, value) => matrix.get(key).exists(_.contains(value))
     }))
-    .withSteps(job.steps.map(onPrimary))
 })
-// The generated clean.yml hardcodes runs-on: ubuntu-latest; .github/workflows/clean.yml is kept
-// by hand instead, with the same labels.
-ThisBuild / githubWorkflowIncludeClean := false
